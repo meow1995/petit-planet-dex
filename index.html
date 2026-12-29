@@ -326,11 +326,13 @@ body {
   height: 44px;
   border-radius: 10px;
   background-color: var(--fill);
-  background-image: url(img/creatures.webp);
   background-repeat: no-repeat;
-  background-size: 880px 704px;
   flex-shrink: 0;
 }
+.thumb-creatures { background-image: url(img/creatures.webp); background-size: 880px 704px; }
+.thumb-recipes { background-image: url(img/recipes.webp); background-size: 880px 396px; }
+.thumb-crops { background-image: url(img/crops.webp); background-size: 748px 44px; }
+.thumb-flowers { background-image: url(img/flowers.webp); background-size: 616px 44px; }
 .row.done .thumb { opacity: .5; }
 
 .row-body {
@@ -579,9 +581,12 @@ function getFiltered() {
 }
 
 const KIND_LBL = { fish: '어류', bug: '곤충', shore: '해안' };
-const SPRITE_COLS = 20, SPRITE_STEP = 44;
-const CREATURE_POS = {};
-DB.creatures.forEach((c, i) => { CREATURE_POS[c.id] = i; });
+const SPRITE_STEP = 44;
+const SPRITE_COLS = { creatures: 20, recipes: 20, crops: 17, flowers: 14 };
+const SPRITE_POS = { creatures: {}, recipes: {}, crops: {}, flowers: {} };
+Object.keys(SPRITE_POS).forEach(cat => {
+  DB[cat].forEach((x, i) => { SPRITE_POS[cat][x.id] = i; });
+});
 
 function renderList() {
   const items = getFiltered();
@@ -601,13 +606,14 @@ function renderList() {
     let meta = '';
     let right = '';
     let thumb = '';
+    const pi = SPRITE_POS[state.cat][item.id];
+    if (pi !== undefined) {
+      const cols = SPRITE_COLS[state.cat];
+      const sx = (pi % cols) * SPRITE_STEP;
+      const sy = Math.floor(pi / cols) * SPRITE_STEP;
+      thumb = '<span class="thumb thumb-' + state.cat + '" aria-hidden="true" style="background-position:-' + sx + 'px -' + sy + 'px"></span>';
+    }
     if (state.cat === 'creatures') {
-      const ci = CREATURE_POS[item.id];
-      if (ci !== undefined) {
-        const sx = (ci % SPRITE_COLS) * SPRITE_STEP;
-        const sy = Math.floor(ci / SPRITE_COLS) * SPRITE_STEP;
-        thumb = '<span class="thumb" aria-hidden="true" style="background-position:-' + sx + 'px -' + sy + 'px"></span>';
-      }
       if (item.sn) tags += '<span class="tag snow">눈맞이</span>';
       else tags += '<span class="tag">' + esc(KIND_LBL[item.k] || item.k) + '</span>';
       if (item.p) tags += '<span class="tag price">' + item.p + '코인</span>';
